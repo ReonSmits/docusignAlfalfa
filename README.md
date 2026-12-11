@@ -6,7 +6,7 @@ Dit is geen volledige kopie van de DocuSeal broncode. Het image bouwt verder op 
 
 ## Wat er is aangepast
 
-* Het logo linksboven, op de ondertekenpagina's en op de laadschermen komt uit `branding/logo.svg`.
+* Het logo linksboven, op de ondertekenpagina's en op de laadschermen komt uit `branding/logo.svg`. Dat is het beeldmerk met de twee bladeren, nagetekend uit het volledige logo in `branding/alfalfa-logo-volledig.png`. De naam staat er als tekst naast.
 * De favicons, het Apple touch icon en de preview afbeelding voor gedeelde links worden tijdens het bouwen uit hetzelfde logo gemaakt.
 * De naam naast het logo en in de paginatitel is **Alfalfa**. Je kunt die zonder opnieuw te bouwen wijzigen met de omgevingsvariabele `BRAND_NAME`.
 * De regel "Powered by DocuSeal" onder formulieren en in e-mails blijft staan. Dat is verplicht volgens de aanvullende licentievoorwaarden van DocuSeal (zie hieronder).
