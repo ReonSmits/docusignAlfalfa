@@ -15,12 +15,17 @@ Dit is geen volledige kopie van de DocuSeal broncode. Het image bouwt verder op 
 
 ```
 docusignalfalfa/
-├── branding/logo.svg          het logo, vervang dit door het echte Alfalfa logo
-├── overrides/app/views/       aangepaste DocuSeal schermdelen (logo en naam)
-├── scripts/patch-meta.sh      zet de naam in de paginatitel en og:site_name
-├── Dockerfile                 bouwt favicons en zet de aanpassingen in het DocuSeal image
-├── docker-compose.yml         DocuSeal plus PostgreSQL voor Unraid
-├── .env.example               voorbeeld voor het databasewachtwoord
+├── branding/
+│   ├── logo.svg                  beeldmerk dat in DocuSeal wordt gebruikt
+│   ├── icon.png                  icoon voor het Docker overzicht van Unraid
+│   └── alfalfa-logo-volledig.png volledig logo, ter referentie
+├── overrides/
+│   ├── app/views/                aangepaste DocuSeal schermdelen (logo en naam)
+│   └── upstream.sha256           controle of DocuSeal deze schermdelen heeft gewijzigd
+├── scripts/patch-meta.sh         zet de naam in de paginatitel en og:site_name
+├── Dockerfile                    bouwt favicons en zet de aanpassingen in het DocuSeal image
+├── docker-compose.yml            stack voor Unraid: DocuSeal, PostgreSQL en Watchtower
+├── .env.example                  instellingen voor de stack
 └── .github/workflows/docker.yml  bouwt het image en zet het op ghcr.io
 ```
 
@@ -28,48 +33,63 @@ docusignalfalfa/
 
 1. Zet het Alfalfa logo als SVG in `branding/logo.svg`. Een vierkant of bijna vierkant beeldmerk werkt het best, omdat het naast de naam en als favicon wordt gebruikt. Een breed logo past ook, het wordt dan kleiner weergegeven.
 2. Commit en push naar `main`. GitHub Actions bouwt een nieuw image.
-3. Haal op de server het nieuwe image op en herstart de container.
+3. Watchtower zet de nieuwe versie de volgende nacht op Unraid. Wil je niet wachten, klik dan in Compose Manager op **Update Stack**.
 
 Staat de naam al in het logo, zet dan `BRAND_NAME` op een korte tekst of laat hem zoals hij is.
 
 ## Installeren op Unraid
 
-1. Maak de map `/mnt/user/appdata/docusignalfalfa` aan.
-2. Zet `docker-compose.yml` daarin en maak een `.env` op basis van `.env.example` met een eigen wachtwoord.
-3. Start met Docker Compose (bijvoorbeeld via de Compose Manager plugin):
+De stack draait via de plugin **Docker Compose Manager**. Daarmee staan de containers gewoon in het Docker overzicht van Unraid, met icoon en WebUI link, en beheer je de compose file en het ENV bestand vanuit de webinterface.
 
-   ```bash
-   docker compose up -d
-   ```
+1. Installeer **Docker Compose Manager** via Apps (Community Applications).
+2. Ga naar **Docker**, scrol naar Compose en klik op **Add New Stack**. Noem hem `docusignalfalfa`.
+3. Klik bij de stack op het tandwiel en kies **Edit Stack > Compose File**. Plak de inhoud van `docker-compose.yml` en sla op.
+4. Kies **Edit Stack > ENV File**. Plak de inhoud van `.env.example` en zet bij `POSTGRES_PASSWORD` een eigen, lang wachtwoord. Pas eventueel de poort of de appdata map aan.
+5. Klik op **Compose Up**. Unraid haalt de images op en start drie containers: `docusignalfalfa`, `docusignalfalfa-db` en `docusignalfalfa-watchtower`.
+6. Stuur `sign.reonsmits.nl` via je reverse proxy (bijvoorbeeld Nginx Proxy Manager of SWAG) door naar poort `3000` van de Unraid server, met een Let's Encrypt certificaat en websockets aan.
+7. Open https://sign.reonsmits.nl en vul het eerste scherm in. Gebruik als App URL `https://sign.reonsmits.nl`.
+8. Stel onder **Settings > Email** de SMTP gegevens in, zodat ondertekenaars uitnodigingen krijgen.
 
-4. Stuur `sign.reonsmits.nl` via je reverse proxy (bijvoorbeeld Nginx Proxy Manager of SWAG) door naar poort `3000` van de Unraid server, met een Let's Encrypt certificaat. Zet websockets aan.
-5. Open https://sign.reonsmits.nl en vul het eerste scherm in. Gebruik als App URL `https://sign.reonsmits.nl`.
+Zet bij de stack **Autostart** aan, zodat hij na een herstart van de server weer opkomt.
 
-Daarna stel je onder Settings de e-mail (SMTP) in, zodat ondertekenaars uitnodigingen krijgen.
+Het image op `ghcr.io/reonsmits/docusignalfalfa` is openbaar, inloggen op de server is niet nodig.
 
-### Het image ophalen
+### Instellingen
 
-Het image staat op `ghcr.io/reonsmits/docusignalfalfa:latest`. Is het package na de eerste build privé, zet het dan op GitHub onder Packages op public, of log op de server eenmalig in:
+Alles staat in het ENV bestand van de stack. Na een wijziging klik je op **Compose Up**.
 
-```bash
-docker login ghcr.io -u reonsmits
-```
+| Variabele | Standaard | Betekenis |
+|---|---|---|
+| `POSTGRES_PASSWORD` | geen, verplicht | wachtwoord van de database |
+| `APP_HOST` | `sign.reonsmits.nl` | domein van de dienst |
+| `APP_PORT` | `3000` | poort op de Unraid server |
+| `APPDATA` | `/mnt/user/appdata/docusignalfalfa` | map voor documenten en database |
+| `BRAND_NAME` | `Alfalfa` | naam naast het logo |
+| `TZ` | `Europe/Amsterdam` | tijdzone |
+| `UPDATE_SCHEDULE` | `0 0 4 * * *` | wanneer Watchtower op updates controleert |
 
-Bijwerken:
+Verander `POSTGRES_PASSWORD` niet meer nadat de database is aangemaakt. Het wachtwoord wordt alleen bij de eerste start ingesteld.
 
-```bash
-docker compose pull && docker compose up -d
-```
+## Automatisch bijwerken
 
-## DocuSeal bijwerken
+Bijwerken gaat in twee stappen, allebei automatisch.
 
-De DocuSeal versie staat vast in de `Dockerfile` (`ARG DOCUSEAL_VERSION=3.4.2`). Voor een nieuwe versie:
+1. **GitHub bouwt een nieuw image.** Elke nacht om 02:17 (UTC) kijkt GitHub Actions of er een nieuwe DocuSeal versie op Docker Hub staat. Is dat zo, dan bouwt het een nieuw Alfalfa image en zet het op ghcr.io als `latest`. Dat gebeurt ook bij elke push naar `main`.
+2. **Watchtower zet het op Unraid.** De Watchtower container controleert elke nacht om 04:00 of er een nieuw `latest` image is, vervangt de DocuSeal container en ruimt het oude image op.
 
-1. Pas het versienummer aan.
-2. Push naar `main`.
-3. Controleer of de build in GitHub Actions slaagt. `scripts/patch-meta.sh` stopt de build als de teksten die het vervangt in de nieuwe versie zijn veranderd. Controleer dan ook of de bestanden in `overrides/` nog overeenkomen met dezelfde bestanden in de nieuwe DocuSeal versie.
+De database (PostgreSQL) wordt bewust niet automatisch bijgewerkt. Een nieuwe hoofdversie van PostgreSQL vraagt een migratie van de gegevens.
 
-Maak vooraf een backup van `/mnt/user/appdata/docusignalfalfa`, want een nieuwe versie kan de database bijwerken.
+### Veiligheid bij updates
+
+* Als DocuSeal in een nieuwe versie de schermdelen wijzigt die hier worden vervangen, stopt de build met een foutmelding. Er komt dan geen nieuw image en Unraid blijft op de werkende versie. GitHub stuurt je een mail over de mislukte build. Werk dan de bestanden in `overrides/` en `overrides/upstream.sha256` bij.
+* Hetzelfde geldt voor de teksten die `scripts/patch-meta.sh` vervangt.
+* Een nieuwe DocuSeal versie kan de database bijwerken. Maak daarom regelmatig een backup van de appdata map, bijvoorbeeld met de plugin **Appdata Backup**. Stop de stack tijdens de backup, of laat de plugin dat doen.
+
+### Een versie vastzetten of teruggaan
+
+Wil je een bepaalde DocuSeal versie houden, zet dan op GitHub onder **Settings > Secrets and variables > Actions > Variables** een variabele `DOCUSEAL_VERSION`, bijvoorbeeld `3.4.2`, en start de workflow **Docker image** met de hand. Haal de variabele weg om weer automatisch de nieuwste versie te volgen.
+
+Elke build krijgt ook een vaste tag, zoals `3.4.2` en `3.4.2-abc1234`. Wil je op Unraid tijdelijk een oudere build draaien, zet die tag dan in de compose file in plaats van `latest`. Watchtower werkt hem dan niet meer bij tot je weer `latest` gebruikt.
 
 ## Licentie
 

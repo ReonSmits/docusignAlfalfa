@@ -1,0 +1,6 @@
+229c127883506874ab512fc492232701da995c89606a6cb036059623121f5db0  /app/app/views/shared/_logo.html.erb
+78b3355543c0087f891b787cec97c78380eb1fd927477819a67b10769868e961  /app/app/views/shared/_title.html.erb
+3ebf94706ebb2a2be2c0c1c4c0aefdf87ed6291f9a20ef569ddb586196b04e91  /app/app/views/shared/_html_title.html.erb
+8f2700919dd738a4f99bc735939e96724cb04ff8f4bde68ebb1ce3ef237ac728  /app/app/views/start_form/_docuseal_logo.html.erb
+9e8c2aacba1c3b3d8d3eaea84ad4d7cbad3ebb820c35b1105c9454dc501a78ec  /app/app/views/submit_form/_docuseal_logo.html.erb
+0dd71cfb190b4138a27c74bf5d7aadb2a333a53cca72d9dedd68f9aef1979a19  /app/app/views/templates_share_link_qr/_logo.html.erb

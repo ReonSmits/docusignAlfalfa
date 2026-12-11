@@ -1,13 +1,20 @@
 name: Docker image
 
+# Bouwt het image bij elke push naar main en controleert elke nacht of er een
+# nieuwe DocuSeal versie is. Watchtower op Unraid haalt het nieuwe image daarna op.
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: "17 2 * * *"
   workflow_dispatch:
 
 permissions:
   contents: read
   packages: write
+
+env:
+  IMAGE: ghcr.io/reonsmits/docusignalfalfa
 
 jobs:
   build:
@@ -15,7 +22,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: docker/setup-buildx-action@v3
+      - name: Nieuwste DocuSeal versie bepalen
+        id: version
+        env:
+          PINNED: ${{ vars.DOCUSEAL_VERSION }}
+        run: |
+          if [ -n "$PINNED" ]; then
+            v="$PINNED"
+          else
+            v=$(curl -fsSL "https://hub.docker.com/v2/repositories/docuseal/docuseal/tags?page_size=100&ordering=last_updated" \
+              | jq -r '.results[].name' | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)
+          fi
+          [ -n "$v" ] || { echo "Geen DocuSeal versie gevonden" >&2; exit 1; }
+          echo "docuseal=$v" >> "$GITHUB_OUTPUT"
+          echo "tag=$v-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+          echo "DocuSeal versie: $v"
 
       - uses: docker/login-action@v3
         with:
@@ -23,11 +44,28 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Controleren of deze combinatie al gebouwd is
+        id: exists
+        run: |
+          if docker manifest inspect "$IMAGE:${{ steps.version.outputs.tag }}" >/dev/null 2>&1; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "Image $IMAGE:${{ steps.version.outputs.tag }} bestaat al, niets te doen."
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: docker/setup-buildx-action@v3
+        if: steps.exists.outputs.skip != 'true' || github.event_name != 'schedule'
+
       - uses: docker/build-push-action@v6
+        if: steps.exists.outputs.skip != 'true' || github.event_name != 'schedule'
         with:
           context: .
           platforms: linux/amd64
           push: true
+          build-args: |
+            DOCUSEAL_VERSION=${{ steps.version.outputs.docuseal }}
           tags: |
-            ghcr.io/reonsmits/docusignalfalfa:latest
-            ghcr.io/reonsmits/docusignalfalfa:${{ github.sha }}
+            ${{ env.IMAGE }}:latest
+            ${{ env.IMAGE }}:${{ steps.version.outputs.docuseal }}
+            ${{ env.IMAGE }}:${{ steps.version.outputs.tag }}

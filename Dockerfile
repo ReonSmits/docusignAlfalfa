@@ -27,6 +27,11 @@ FROM docuseal/docuseal:${DOCUSEAL_VERSION}
 
 ENV BRAND_NAME=Alfalfa
 
+# Stop de build als DocuSeal de bestanden die we vervangen heeft gewijzigd.
+# Zo komt er bij een automatische update nooit een kapotte versie online.
+COPY overrides/upstream.sha256 /tmp/upstream.sha256
+RUN sha256sum -c /tmp/upstream.sha256 || { echo "DocuSeal heeft schermdelen gewijzigd die hier worden vervangen. Werk overrides/ bij." >&2; exit 1; } && rm /tmp/upstream.sha256
+
 COPY --chown=docuseal:docuseal overrides/app/ /app/app/
 COPY --chown=docuseal:docuseal --from=icons /out/ /app/public/
 COPY scripts/patch-meta.sh /tmp/patch-meta.sh
