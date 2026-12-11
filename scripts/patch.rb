@@ -53,6 +53,9 @@ patch 'app/views/shared/_settings_nav.html.erb',
 # Na de eerste setup niet naar de DocuSeal nieuwsbrief, maar naar het dashboard
 patch 'app/controllers/setup_controller.rb', 'redirect_to newsletter_path', 'redirect_to root_path'
 
+# Homepage voor niet-ingelogde bezoekers: naar het inlogscherm in plaats van de DocuSeal reclamepagina
+patch 'app/controllers/dashboard_controller.rb', "    render 'pages/landing'\n", "    redirect_to new_user_session_path\n"
+
 # Controle voor config/initializers/zz_alfalfa_branding.rb
 check 'lib/docuseal.rb', "  def product_name\n    PRODUCT_NAME\n  end"
 check 'lib/submissions/generate_audit_trail.rb', '    def add_logo(column, _submission = nil)'

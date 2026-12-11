@@ -11,7 +11,7 @@ Dit is geen volledige kopie van de DocuSeal broncode. Het image bouwt verder op 
 * Overal waar DocuSeal zijn productnaam gebruikt staat nu **Alfalfa** (instelbaar met `BRAND_NAME`): paginatitels, e-mails, uitnodigingen, de app op het beginscherm van een telefoon, de 2FA app, het ondertekencertificaat en de PDF eigenschappen.
 * Het auditrapport (PDF) heeft het Alfalfa logo en de naam in de kop, en de digitale handtekening in de PDF zegt "Signed with Alfalfa".
 * De stempel in een stempelveld gebruikt het Alfalfa beeldmerk in grijs in plaats van het woord DocuSeal.
-* Weggehaald: de regel "Sent using DocuSeal" onder e-mails, de Upgrade knop, Plans en Console in de instellingen, Console en Ask AI in het menu, de GitHub, Discord en support links, de melding over de DocuSeal app, de tevredenheidsvraag op het dashboard en de DocuSeal nieuwsbrief na de eerste setup.
+* Weggehaald: de regel "Sent using DocuSeal" onder e-mails, de Upgrade knop, Plans en Console in de instellingen, Console en Ask AI in het menu, de GitHub, Discord en support links, de melding over de DocuSeal app, de tevredenheidsvraag op het dashboard, de DocuSeal nieuwsbrief na de eerste setup en de DocuSeal reclamepagina op de homepage. Wie niet is ingelogd, komt meteen op het inlogscherm.
 * Blijft staan: de regel "Powered by DocuSeal" onder de onderteken- en deelpagina's. Die is verplicht volgens de licentie (zie hieronder).
 * Niet aangepast: teksten en links in de editor voor sjablonen, zoals verwijzingen naar DocuSeal Pro bij betaalde functies. Die zitten in de meegebouwde JavaScript en zijn alleen voor beheerders zichtbaar.
 
