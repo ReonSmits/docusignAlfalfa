@@ -1,0 +1,4 @@
+<%# Alfalfa: logo uit /brand-logo.svg in plaats van het DocuSeal logo %>
+<% w = local_assigns.fetch(:width, '37').to_s.to_i %>
+<% h = local_assigns.fetch(:height, '37').to_s.to_i %>
+<img src="/brand-logo.svg" alt="<%= ENV.fetch('BRAND_NAME', 'Alfalfa') %>" class="<%= local_assigns[:class] %>" width="<%= w %>" height="<%= h %>" style="object-fit: contain">

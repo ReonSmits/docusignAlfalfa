@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Tijdelijk logo. Vervang dit bestand door het echte Alfalfa logo (SVG). -->
+  <circle cx="32" cy="32" r="30" fill="#2f7d32"/>
+  <path d="M32 52 V22" stroke="#ffffff" stroke-width="3" stroke-linecap="round" fill="none"/>
+  <path d="M32 30 C22 28 18 20 20 12 C28 13 33 20 32 30 Z" fill="#ffffff"/>
+  <path d="M32 30 C42 28 46 20 44 12 C36 13 31 20 32 30 Z" fill="#cde8c5"/>
+  <path d="M32 42 C24 41 20 35 21 29 C28 30 32 35 32 42 Z" fill="#cde8c5"/>
+  <path d="M32 42 C40 41 44 35 43 29 C36 30 32 35 32 42 Z" fill="#ffffff"/>
+</svg>

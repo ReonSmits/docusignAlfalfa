@@ -1,0 +1,33 @@
+services:
+  docusignalfalfa:
+    image: ghcr.io/reonsmits/docusignalfalfa:latest
+    container_name: docusignalfalfa
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+    volumes:
+      - /mnt/user/appdata/docusignalfalfa/data:/data/docuseal
+    environment:
+      - HOST=sign.reonsmits.nl
+      - FORCE_SSL=sign.reonsmits.nl
+      - BRAND_NAME=Alfalfa
+      - DATABASE_URL=postgresql://docuseal:${POSTGRES_PASSWORD}@postgres:5432/docuseal
+
+  postgres:
+    image: postgres:18
+    container_name: docusignalfalfa-db
+    restart: unless-stopped
+    volumes:
+      - /mnt/user/appdata/docusignalfalfa/pg_data:/var/lib/postgresql/18/docker
+    environment:
+      POSTGRES_USER: docuseal
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: docuseal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U docuseal"]
+      interval: 5s
+      timeout: 5s
+      retries: 5

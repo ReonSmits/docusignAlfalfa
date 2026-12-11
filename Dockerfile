@@ -1,0 +1,33 @@
+# Alfalfa versie van DocuSeal.
+# Bouwt verder op het officiele DocuSeal image en vervangt alleen logo, favicons en naam.
+ARG DOCUSEAL_VERSION=3.4.2
+
+# Stap 1: favicons en preview afbeelding maken uit branding/logo.svg
+FROM alpine:3.22 AS icons
+RUN apk add --no-cache rsvg-convert imagemagick
+COPY branding/logo.svg /src/logo.svg
+WORKDIR /out
+RUN cp /src/logo.svg brand-logo.svg && \
+    cp /src/logo.svg favicon.svg && \
+    for s in 16 32 96 180; do rsvg-convert -a -w $s -h $s /src/logo.svg -o raw-$s.png; \
+      magick raw-$s.png -background none -gravity center -extent ${s}x${s} icon-$s.png; done && \
+    mv icon-16.png favicon-16x16.png && \
+    mv icon-32.png favicon-32x32.png && \
+    mv icon-96.png favicon-96x96.png && \
+    cp icon-180.png apple-icon-180x180.png && \
+    cp icon-180.png apple-touch-icon.png && \
+    mv icon-180.png apple-touch-icon-precomposed.png && \
+    magick favicon-16x16.png favicon-32x32.png favicon.ico && \
+    rsvg-convert -a -w 560 -h 560 /src/logo.svg -o raw-preview.png && \
+    magick raw-preview.png -background white -gravity center -extent 800x800 preview.png && \
+    rm raw-*.png
+
+# Stap 2: officieel DocuSeal image met de Alfalfa aanpassingen
+FROM docuseal/docuseal:${DOCUSEAL_VERSION}
+
+ENV BRAND_NAME=Alfalfa
+
+COPY --chown=docuseal:docuseal overrides/app/ /app/app/
+COPY --chown=docuseal:docuseal --from=icons /out/ /app/public/
+COPY scripts/patch-meta.sh /tmp/patch-meta.sh
+RUN sh /tmp/patch-meta.sh && rm /tmp/patch-meta.sh
