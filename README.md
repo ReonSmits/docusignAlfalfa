@@ -8,8 +8,12 @@ Dit is geen volledige kopie van de DocuSeal broncode. Het image bouwt verder op 
 
 * Het logo linksboven, op de ondertekenpagina's en op de laadschermen komt uit `branding/logo.svg`. Dat is het beeldmerk met de twee bladeren, nagetekend uit het volledige logo in `branding/alfalfa-logo-volledig.png`. De naam staat er als tekst naast.
 * De favicons, het Apple touch icon en de preview afbeelding voor gedeelde links worden tijdens het bouwen uit hetzelfde logo gemaakt.
-* De naam naast het logo en in de paginatitel is **Alfalfa**. Je kunt die zonder opnieuw te bouwen wijzigen met de omgevingsvariabele `BRAND_NAME`.
-* De regel "Powered by DocuSeal" onder formulieren en in e-mails blijft staan. Dat is verplicht volgens de aanvullende licentievoorwaarden van DocuSeal (zie hieronder).
+* Overal waar DocuSeal zijn productnaam gebruikt staat nu **Alfalfa** (instelbaar met `BRAND_NAME`): paginatitels, e-mails, uitnodigingen, de app op het beginscherm van een telefoon, de 2FA app, het ondertekencertificaat en de PDF eigenschappen.
+* Het auditrapport (PDF) heeft het Alfalfa logo en de naam in de kop, en de digitale handtekening in de PDF zegt "Signed with Alfalfa".
+* De stempel in een stempelveld gebruikt het Alfalfa beeldmerk in grijs in plaats van het woord DocuSeal.
+* Weggehaald: de regel "Sent using DocuSeal" onder e-mails, de Upgrade knop, Plans en Console in de instellingen, Console en Ask AI in het menu, de GitHub, Discord en support links, de melding over de DocuSeal app, de tevredenheidsvraag op het dashboard en de DocuSeal nieuwsbrief na de eerste setup.
+* Blijft staan: de regel "Powered by DocuSeal" onder de onderteken- en deelpagina's. Die is verplicht volgens de licentie (zie hieronder).
+* Niet aangepast: teksten en links in de editor voor sjablonen, zoals verwijzingen naar DocuSeal Pro bij betaalde functies. Die zitten in de meegebouwde JavaScript en zijn alleen voor beheerders zichtbaar.
 
 ## Hoe het in elkaar zit
 
@@ -20,10 +24,11 @@ docusignalfalfa/
 │   ├── icon.png                  icoon voor het Docker overzicht van Unraid
 │   └── alfalfa-logo-volledig.png volledig logo, ter referentie
 ├── overrides/
-│   ├── app/views/                aangepaste DocuSeal schermdelen (logo en naam)
-│   └── upstream.sha256           controle of DocuSeal deze schermdelen heeft gewijzigd
-├── scripts/patch-meta.sh         zet de naam in de paginatitel en og:site_name
-├── Dockerfile                    bouwt favicons en zet de aanpassingen in het DocuSeal image
+│   ├── app/views/                vervangen DocuSeal schermdelen (logo, naam, weggehaalde links)
+│   ├── config/initializers/      Alfalfa naam in e-mails, PDF's en certificaat
+│   └── upstream.sha256           controle of DocuSeal de vervangen schermdelen heeft gewijzigd
+├── scripts/patch.rb              past DocuSeal bestanden aan, stopt de build als iets niet meer klopt
+├── Dockerfile                    bouwt favicons en PDF logo's en zet de aanpassingen in het DocuSeal image
 ├── docker-compose.yml            stack voor Unraid: DocuSeal, PostgreSQL en Watchtower
 ├── .env.example                  instellingen voor de stack
 └── .github/workflows/docker.yml  bouwt het image en zet het op ghcr.io
@@ -82,7 +87,7 @@ De database (PostgreSQL) wordt bewust niet automatisch bijgewerkt. Een nieuwe ho
 ### Veiligheid bij updates
 
 * Als DocuSeal in een nieuwe versie de schermdelen wijzigt die hier worden vervangen, stopt de build met een foutmelding. Er komt dan geen nieuw image en Unraid blijft op de werkende versie. GitHub stuurt je een mail over de mislukte build. Werk dan de bestanden in `overrides/` en `overrides/upstream.sha256` bij.
-* Hetzelfde geldt voor de teksten die `scripts/patch-meta.sh` vervangt.
+* Hetzelfde geldt voor de teksten en methodes die `scripts/patch.rb` aanpast of controleert.
 * Een nieuwe DocuSeal versie kan de database bijwerken. Maak daarom regelmatig een backup van de appdata map, bijvoorbeeld met de plugin **Appdata Backup**. Stop de stack tijdens de backup, of laat de plugin dat doen.
 
 ### Een versie vastzetten of teruggaan
@@ -93,10 +98,10 @@ Elke build krijgt ook een vaste tag, zoals `3.4.2` en `3.4.2-abc1234`. Wil je op
 
 ## Licentie
 
-DocuSeal valt onder de GNU Affero General Public License v3 (AGPL-3.0) met aanvullende voorwaarden. Daaruit volgt voor deze versie:
+DocuSeal valt onder de GNU Affero General Public License v3 (AGPL-3.0) met een aanvullende voorwaarde in `LICENSE_ADDITIONAL_TERMS`: de DocuSeal vermelding moet in de schermen zichtbaar blijven. Daaruit volgt voor deze versie:
 
-* De DocuSeal vermelding ("Powered by DocuSeal") moet zichtbaar blijven in de schermen. Die is daarom niet aangepast.
+* De regel "Powered by DocuSeal" onder de onderteken- en deelpagina's blijft staan. Ook bij intern gebruik, omdat deze repository en het image openbaar zijn en ondertekenaars vaak mensen van buiten zijn.
 * Wie de dienst via het netwerk gebruikt, moet de broncode van deze aangepaste versie kunnen krijgen. Daarom is deze repository openbaar. Houd hem openbaar zolang de dienst draait.
-* Het DocuSeal logo en de naam DocuSeal als merk zijn vervangen door die van Alfalfa, zodat niet de indruk ontstaat dat dit de officiële DocuSeal dienst is.
+* Wil je ook die laatste regel kwijt, dan kan dat legaal met een DocuSeal Pro licentie, die white labeling toestaat.
 
 De aanpassingen in deze repository vallen onder dezelfde licentie, AGPL-3.0.

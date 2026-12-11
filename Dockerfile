@@ -20,7 +20,12 @@ RUN cp /src/logo.svg brand-logo.svg && \
     magick favicon-16x16.png favicon-32x32.png favicon.ico && \
     rsvg-convert -a -w 560 -h 560 /src/logo.svg -o raw-preview.png && \
     magick raw-preview.png -background white -gravity center -extent 800x800 preview.png && \
-    rm raw-*.png
+    rm raw-*.png && \
+    mkdir -p /pdf && \
+    rsvg-convert -a -w 280 -h 280 /src/logo.svg -o /tmp/pdf-logo.png && \
+    magick /tmp/pdf-logo.png -background none -gravity center -extent 300x300 /pdf/logo.png && \
+    rsvg-convert -a -w 440 -h 300 /src/logo.svg -o /tmp/stamp.png && \
+    magick /tmp/stamp.png -fill '#808080' -colorize 100 -background none -gravity center -extent 506x340 /pdf/stamp-logo.png
 
 # Stap 2: officieel DocuSeal image met de Alfalfa aanpassingen
 FROM docuseal/docuseal:${DOCUSEAL_VERSION}
@@ -33,6 +38,8 @@ COPY overrides/upstream.sha256 /tmp/upstream.sha256
 RUN sha256sum -c /tmp/upstream.sha256 || { echo "DocuSeal heeft schermdelen gewijzigd die hier worden vervangen. Werk overrides/ bij." >&2; exit 1; } && rm /tmp/upstream.sha256
 
 COPY --chown=docuseal:docuseal overrides/app/ /app/app/
+COPY --chown=docuseal:docuseal overrides/config/ /app/config/
 COPY --chown=docuseal:docuseal --from=icons /out/ /app/public/
-COPY scripts/patch-meta.sh /tmp/patch-meta.sh
-RUN sh /tmp/patch-meta.sh && rm /tmp/patch-meta.sh
+COPY --chown=docuseal:docuseal --from=icons /pdf/ /app/lib/pdf_icons/
+COPY scripts/patch.rb /tmp/patch.rb
+RUN ruby /tmp/patch.rb && rm /tmp/patch.rb

@@ -4,3 +4,9 @@
 8f2700919dd738a4f99bc735939e96724cb04ff8f4bde68ebb1ce3ef237ac728  /app/app/views/start_form/_docuseal_logo.html.erb
 9e8c2aacba1c3b3d8d3eaea84ad4d7cbad3ebb820c35b1105c9454dc501a78ec  /app/app/views/submit_form/_docuseal_logo.html.erb
 0dd71cfb190b4138a27c74bf5d7aadb2a333a53cca72d9dedd68f9aef1979a19  /app/app/views/templates_share_link_qr/_logo.html.erb
+78a026a74c84b82039ab8acd3c55c61df8f4f915ab1caa05e3f81c442f67c378  /app/app/views/shared/_powered_by.html.erb
+eb37bda91f506a333e4611033d285330a7d6e2b18cc83aa0f9dec8bbe5171425  /app/app/views/templates_share_link_qr/_branding.html.erb
+c2a69787dada2ba96a0cab53eb70c91b9a1ed1f748da0cb146c91a601ae2b348  /app/app/views/shared/_github.html.erb
+77f1f4329ce788fb880dcb32b8e3159d78008be42ebdb2453f7886873d3e424b  /app/app/views/shared/_mailer_attribution.html.erb
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  /app/app/views/shared/_review_form.html.erb
+5e82200b076a49c17ded18b65cce05e23186dbca46cff10ed064f9b7e31181d1  /app/app/views/shared/_navbar_buttons.html.erb
